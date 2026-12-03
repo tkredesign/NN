@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Needs Navigator × Lumi — Context-Aware Hybrid Prototype (v2)</title>
+  <style>
+    :root {
+      --navy-950: #001226;
+      --navy-900: #001933;
+      --navy-800: #002b54;
+      --brand-blue: #0075be;
+      --brand-blue-dark: #005a94;
+      --brand-blue-light: #e8f4fc;
+      --lumi-purple: #5b46e8;
+      --lumi-purple-dark: #4330c7;
+      --lumi-bg: #f5f3ff;
+      --lumi-surface: #faf9ff;
+      --lumi-border: #d8d2ff;
+      --teal-600: #0d8a72;
+      --teal-bg: #e6f7f3;
+      --amber-600: #b45309;
+      --amber-bg: #fef3c7;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --drawer-width: 390px;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================================
+       1. PERSISTENT TOP GLOBAL SHELL (Always-Visible Lumi Anchor)
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 58px;
+      background: var(--navy-900);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--brand-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+    }
+
+    .concept-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .screen-switcher {
+      display: flex;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 4px;
+    }
+
+    .screen-tab {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .screen-tab:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .screen-tab.active {
+      background: var(--white);
+      color: var(--navy-900);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .advisor-badge {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .lumi-anchor-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #5b46e8, #2563eb);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(91, 70, 232, 0.4);
+      transition: all 0.15s ease;
+    }
+
+    .lumi-anchor-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(91, 70, 232, 0.55);
+    }
+
+    .lumi-anchor-btn.active-state {
+      background: #ffffff;
+      color: var(--lumi-purple);
+      border-color: var(--lumi-border);
+      box-shadow: none;
+    }
+
+    /* =====================================================================
+       2. WORKSPACE & INTELLIGENT GRID REFLOW (No Clipping When Drawer Opens)
+       ===================================================================== */
+    .workspace {
+      display: flex;
+      min-height: calc(100vh - 58px);
+      position: relative;
+    }
+
+    .main-canvas {
+      flex: 1;
+      padding: 24px 28px 104px;
+      max-width: 100%;
+      transition: margin-right 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .workspace.drawer-open .main-canvas {
+      margin-right: var(--drawer-width);
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    /* Reflow grids smoothly when drawer reduces horizontal width */
+    .briefing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .launchpad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .product-shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .dash-columns {
+      display: grid;
+      grid-template-columns: 1.85fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1320px) {
+      .workspace.drawer-open .launchpad-grid,
+      .workspace.drawer-open .product-shelf-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .workspace.drawer-open .briefing-grid,
+      .workspace.drawer-open .insights-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .workspace.drawer-open .dash-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .briefing-grid, .launchpad-grid, .product-shelf-grid, .insights-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .dash-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Screen Transitions */
+    .screen-view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       3. CLEAR VISUAL SEPARATION: SYSTEM-OF-RECORD VS. AI INTELLIGENCE
+       ===================================================================== */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--slate-900);
+      letter-spacing: -0.3px;
+    }
+
+    .page-subtitle {
+      font-size: 13.5px;
+      color: var(--slate-600);
+      margin-top: 2px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--slate-700);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Badge Differentiation */
+    .sor-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--navy-800);
+      background: #e6eef8;
+      border: 1px solid #c5d7ed;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .lumi-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--lumi-purple);
+      background: var(--lumi-bg);
+      border: 1px solid var(--lumi-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Lumi Daily Briefing Banner */
+    .lumi-briefing-panel {
+      background: linear-gradient(135deg, #ffffff 0%, #f6f4ff 100%);
+      border: 1px solid var(--lumi-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .briefing-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--lumi-purple);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .briefing-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .briefing-card.teal { border-left-color: var(--teal-600); }
+    .briefing-card.amber { border-left-color: var(--amber-600); }
+
+    .briefing-metric {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .briefing-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    .briefing-desc {
+      font-size: 12px;
+      color: var(--slate-500);
+    }
+
+    /* Quick Launchpad Storefront */
+    .launch-tile {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .launch-tile:hover {
+      border-color: var(--brand-blue);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .tile-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .tile-icon.blue { background: var(--brand-blue-light); color: var(--brand-blue); }
+    .tile-icon.navy { background: #e6ecf5; color: var(--navy-800); }
+    .tile-icon.purple { background: var(--lumi-bg); color: var(--lumi-purple); }
+    .tile-icon.teal { background: var(--teal-bg); color: var(--teal-600); }
+
+    .tile-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .tile-sub {
+      font-size: 11.5px;
+      color: var(--slate-500);
+    }
+
+    /* Appointments & Tasks */
+    .appt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .appt-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 15px;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      background: var(--slate-50);
+      transition: all 0.15s ease;
+      gap: 12px;
+    }
+
+    .appt-item:hover {
+      background: var(--white);
+      border-color: var(--brand-blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .appt-time {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand-blue);
+      min-width: 74px;
+    }
+
+    .appt-info { flex: 1; }
+
+    .appt-client {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--slate-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tag-pill.purple { background: var(--lumi-bg); color: var(--lumi-purple); }
+    .tag-pill.amber { background: var(--amber-bg); color: var(--amber-600); }
+    .tag-pill.teal { background: var(--teal-bg); color: var(--teal-600); }
+
+    .appt-topic {
+      font-size: 12.5px;
+      color: var(--slate-600);
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: var(--white);
+    }
+
+    .btn-primary:hover { background: var(--brand-blue-dark); }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--slate-700);
+      border-color: var(--slate-300);
+    }
+
+    .btn-secondary:hover {
+      background: var(--slate-50);
+      border-color: var(--slate-400);
+    }
+
+    .btn-lumi {
+      background: var(--lumi-bg);
+      color: var(--lumi-purple);
+      border-color: var(--lumi-border);
+    }
+
+    .btn-lumi:hover { background: #eae5ff; }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--slate-100);
+      font-size: 13px;
+    }
+
+    .task-item:last-child { border-bottom: none; }
+    .task-item input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--brand-blue);
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       SCREEN 2: CLIENT PROFILE — GENERAL LENS
+       ===================================================================== */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brand-blue);
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .client-banner {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .client-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--navy-800);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .client-name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .client-name {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .client-meta {
+      font-size: 13px;
+      color: var(--slate-600);
+      margin-top: 2px;
+    }
+
+    .client-kpis {
+      display: flex;
+      gap: 22px;
+    }
+
+    .kpi-box { text-align: right; }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    /* Holistic Product Shelf (System-of-Record vs AI Opportunity) */
+    .shelf-section { margin-bottom: 22px; }
+
+    .shelf-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--slate-600);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 4px;
+    }
+
+    .prod-card {
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    /* Verified System of Record Card */
+    .prod-card.held {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-top: 3px solid var(--brand-blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .prod-card.held:hover {
+      border-color: var(--brand-blue);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* AI-Suggested Opportunity Card */
+    .prod-card.opportunity {
+      background: var(--lumi-surface);
+      border: 1.5px dashed var(--lumi-border);
+      color: var(--slate-700);
+    }
+
+    .prod-card.opportunity:hover {
+      background: var(--lumi-bg);
+      border-color: var(--lumi-purple);
+      color: var(--slate-900);
+    }
+
+    /* Highlight Pulse when triggered from Lumi Drawer Handoff */
+    .prod-card.spotlight-pulse {
+      outline: 3px solid var(--lumi-purple);
+      box-shadow: 0 0 0 6px rgba(91, 70, 232, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .prod-status {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .prod-card.held .prod-status { color: var(--teal-600); }
+    .prod-card.opportunity .prod-status { color: var(--lumi-purple); }
+
+    .prod-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--slate-900);
+    }
+
+    .prod-detail {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    .prod-card.opportunity .prod-detail {
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--slate-600);
+    }
+
+    /* Visual AI Insights & Guided Conversation Starters */
+    .insight-card {
+      background: var(--white);
+      border: 1px solid var(--lumi-border);
+      border-radius: var(--radius-lg);
+      padding: 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .insight-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--lumi-purple);
+      background: var(--lumi-bg);
+      padding: 3px 8px;
+      border-radius: 4px;
+      align-self: flex-start;
+    }
+
+    .insight-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-top: 6px;
+    }
+
+    .insight-body {
+      font-size: 13px;
+      color: var(--slate-600);
+    }
+
+    .prompt-quote {
+      background: var(--slate-50);
+      border-left: 3px solid var(--lumi-purple);
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--slate-800);
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Bottom Workflow Bar (Augmenting, Not Replacing Needs Assessment) */
+    .workflow-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--slate-200);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 30;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.04);
+      transition: right 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .workspace.drawer-open .workflow-footer {
+      right: var(--drawer-width);
+    }
+
+    .footer-note {
+      font-size: 12.5px;
+      color: var(--slate-600);
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       4. RIGHT-SIDE DOCKED LUMI PANEL (3-Tier Hierarchy + Context Sync)
+       ===================================================================== */
+    .docked-edge-tab {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(180deg, #5b46e8, #2563eb);
+      color: var(--white);
+      border: none;
+      border-radius: 10px 0 0 10px;
+      padding: 14px 10px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: -2px 4px 14px rgba(91, 70, 232, 0.3);
+      z-index: 35;
+      transition: opacity 0.2s ease;
+    }
+
+    .workspace.drawer-open .docked-edge-tab {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lumi-drawer {
+      position: fixed;
+      top: 58px;
+      right: 0;
+      bottom: 0;
+      width: var(--drawer-width);
+      background: var(--lumi-surface);
+      border-left: 1px solid var(--lumi-border);
+      box-shadow: -6px 0 24px rgba(15, 23, 42, 0.09);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 42;
+    }
+
+    .workspace.drawer-open .lumi-drawer {
+      transform: translateX(0);
+    }
+
+    /* Drawer Header */
+    .drawer-header {
+      padding: 13px 16px;
+      background: var(--white);
+      border-bottom: 1px solid var(--lumi-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .drawer-sub {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 1px;
+    }
+
+    .drawer-header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-600);
+    }
+
+    .icon-btn:hover {
+      background: var(--slate-100);
+      color: var(--slate-900);
+    }
+
+    /* Tier 1: Explicit Context Scope Bar (Inspired by Chrome Gemini & Amazon Scope Selector) */
+    .context-scope-bar {
+      background: #efeaff;
+      border-bottom: 1px solid var(--lumi-border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .live-context-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--white);
+      border: 1px solid var(--lumi-border);
+      color: var(--lumi-purple-dark);
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .scope-add-btn {
+      background: transparent;
+      border: 1px dashed var(--lumi-purple);
+      color: var(--lumi-purple);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .scope-add-btn:hover {
+      background: var(--white);
+    }
+
+    /* Scrollable Drawer Content */
+    .drawer-body {
+      flex: 1;
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tier-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--slate-500);
+    }
+
+    /* Tier 2: Visual Task Cards Inside Panel (Zero-Typing Quick Actions) */
+    .drawer-visual-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-task-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .drawer-task-card:hover {
+      border-color: var(--lumi-purple);
+      box-shadow: var(--shadow-sm);
+      transform: translateX(2px);
+    }
+
+    .task-card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: var(--lumi-bg);
+      color: var(--lumi-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .task-card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .task-card-sub {
+      font-size: 11px;
+      color: var(--slate-500);
+    }
+
+    /* Tier 3: Suggested Prompt Chips */
+    .prompt-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      text-align: left;
+      background: var(--white);
+      border: 1px solid var(--lumi-border);
+      color: var(--lumi-purple-dark);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--lumi-bg);
+      border-color: var(--lumi-purple);
+    }
+
+    /* Chat Messages + Main-Canvas Execution Handoff Buttons */
+    .chat-msg {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 12.8px;
+      line-height: 1.48;
+    }
+
+    .chat-msg.ai {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      color: var(--slate-800);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chat-msg.user {
+      background: var(--lumi-purple);
+      color: var(--white);
+      align-self: flex-end;
+      max-width: 86%;
+    }
+
+    .handoff-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--slate-200);
+    }
+
+    .handoff-btn {
+      background: var(--brand-blue-light);
+      color: var(--brand-blue-dark);
+      border: 1px solid #b8dff8;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .handoff-btn:hover {
+      background: #d3ecfc;
+    }
+
+    /* Tier 4: Compliance Notice + Bottom Composer */
+    .drawer-bottom-area {
+      background: var(--white);
+      border-top: 1px solid var(--slate-200);
+      padding: 10px 14px 12px;
+    }
+
+    .compliance-note {
+      font-size: 10.5px;
+      color: var(--slate-500);
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 6px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .drawer-footer {
+      display: flex;
+      gap: 8px;
+    }
+
+    .drawer-input {
+      flex: 1;
+      border: 1px solid var(--slate-300);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .drawer-input:focus {
+      border-color: var(--lumi-purple);
+      box-shadow: 0 0 0 2px rgba(91, 70, 232, 0.12);
+    }
+
+    /* Toast Feedback */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy-900);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       PERSISTENT TOP SHELL (Global Lumi Anchor + Screen Switcher)
+       ===================================================================== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="app-brand">
+        <div class="brand-logo">NN</div>
+        <span>Needs Navigator</span>
+        <span class="concept-pill">Hybrid UX v2 • Dec 16 Show &amp; Share</span>
+      </div>
+
+      <nav class="screen-switcher" aria-label="Prototype Screens">
+        <button class="screen-tab active" id="tab-dashboard" onclick="switchScreen('dashboard')">
+          1. Dashboard (Launchpad)
+        </button>
+        <button class="screen-tab" id="tab-profile" onclick="switchScreen('profile')">
+          2. Client Profile (General Lens)
+        </button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <span class="advisor-badge">Branch Advisor • Maple #042</span>
+      <button class="lumi-anchor-btn" id="top-lumi-btn" onclick="toggleDrawer()">
+        <span>✨</span>
+        <span id="toggle-btn-text">Open Lumi</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN WORKSPACE (Left Primary Canvas + Right Docked Lumi Drawer)
+       ===================================================================== -->
+  <div class="workspace" id="workspace">
+    <main class="main-canvas">
+      <div class="container">
+
+        <!-- ===============================================================
+             SCREEN 1: NEEDS NAVIGATOR DASHBOARD (LAUNCHPAD)
+             =============================================================== -->
+        <section class="screen-view active" id="screen-dashboard">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Good morning, Sarah</h1>
+              <p class="page-subtitle">Wednesday, December 2 • 3 client appointments scheduled today</p>
+            </div>
+            <button class="btn btn-lumi" onclick="openDrawerWithPrompt('Summarize top cross-sell opportunities across today’s 3 client appointments.')">
+              ✨ Prep All Today’s Meetings
+            </button>
+          </div>
+
+          <!-- Zero-Prompt Daily Intelligence Briefing -->
+          <div class="lumi-briefing-panel">
+            <div class="section-header" style="margin-bottom:0;">
+              <div class="section-title">
+                Today’s Roster Briefing
+                <span class="lumi-badge">✨ Lumi AI Synthesis</span>
+              </div>
+              <span style="font-size:12px; color:var(--slate-500);">Click any card to inspect details in Lumi panel</span>
+            </div>
+
+            <div class="briefing-grid">
+              <div class="briefing-card" onclick="openDrawerWithPrompt('Break down the 3 cross-sell gaps for today’s appointments.')">
+                <div>
+                  <div class="briefing-metric">3 Cross-Sell Gaps</div>
+                  <div class="briefing-label">High-Fit Product Opportunities</div>
+                </div>
+                <div class="briefing-desc">Jane Doe (10:30 AM) holds Business Banking only—pre-approved for $50K Personal LoC &amp; Business Card.</div>
+              </div>
+
+              <div class="briefing-card amber" onclick="openDrawerWithPrompt('Show retention offers for Marcus Vance’s $525K mortgage renewal.')">
+                <div>
+                  <div class="briefing-metric">$610K Maturing</div>
+                  <div class="briefing-label">Retention &amp; Renewal Alerts</div>
+                </div>
+                <div class="briefing-desc">$525K Mortgage renewal (Marcus Vance) &amp; $85K GIC maturity (Jane Doe) within 90 days.</div>
+              </div>
+
+              <div class="briefing-card teal" onclick="openDrawerWithPrompt('What should I prepare for Elena Rostova’s first-time home buyer session?')">
+                <div>
+                  <div class="briefing-metric">1 New Inquiry</div>
+                  <div class="briefing-label">Home Financing Readiness</div>
+                </div>
+                <div class="briefing-desc">Elena Rostova (3:00 PM) booked a first-time home buyer consultation via digital pre-qualification.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Launchpad Storefront -->
+          <div class="section-header">
+            <div class="section-title">
+              Quick Launchpad
+              <span class="sor-badge">Connected Enterprise Tools</span>
+            </div>
+          </div>
+          <div class="launchpad-grid">
+            <button class="launch-tile" onclick="showToast('Launching My Home (Home Financing Workspace)...')">
+              <div class="tile-icon blue">MH</div>
+              <div>
+                <div class="tile-title">My Home</div>
+                <div class="tile-sub">Mortgages, HELOC &amp; Pre-Qual</div>
+              </div>
+            </button>
+
+            <button class="launch-tile" onclick="showToast('Launching BBX (Business Banking Portal)...')">
+              <div class="tile-icon navy">BBX</div>
+              <div>
+                <div class="tile-title">BBX Portal</div>
+                <div class="tile-sub">Commercial &amp; Small Business</div>
+              </div>
+            </button>
+
+            <button class="launch-tile" onclick="toggleDrawer(true)">
+              <div class="tile-icon purple">✨</div>
+              <div>
+                <div class="tile-title">Lumi Assistant</div>
+                <div class="tile-sub">Context-Aware AI Side Panel</div>
+              </div>
+            </button>
+
+            <button class="launch-tile" onclick="showToast('Opening Standalone Needs Assessment...')">
+              <div class="tile-icon teal">NA</div>
+              <div>
+                <div class="tile-title">Needs Assessment</div>
+                <div class="tile-sub">Full Advisory Discovery Flow</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Appointments & Daily Tasks -->
+          <div class="dash-columns">
+            <div class="card">
+              <div class="section-header">
+                <div class="section-title">
+                  Today’s Appointments
+                  <span class="sor-badge">Verified Schedule</span>
+                </div>
+              </div>
+              <div class="appt-list">
+                <div class="appt-item">
+                  <div class="appt-time">10:30 AM</div>
+                  <div class="appt-info">
+                    <div class="appt-client">
+                      Jane Doe
+                      <span class="tag-pill purple">Cross-Sell + GIC Maturity</span>
+                    </div>
+                    <div class="appt-topic">Annual Business &amp; Personal Cash Flow Review • Branch In-Person</div>
+                  </div>
+                  <button class="btn btn-primary" onclick="loadClientProfile('jane')">Open Profile →</button>
+                </div>
+
+                <div class="appt-item">
+                  <div class="appt-time">1:15 PM</div>
+                  <div class="appt-info">
+                    <div class="appt-client">
+                      Marcus Vance
+                      <span class="tag-pill amber">Mortgage Renewal (60 Days)</span>
+                    </div>
+                    <div class="appt-topic">Fixed vs. Variable Renewal Options &amp; Rate Lock • Video Call</div>
+                  </div>
+                  <button class="btn btn-secondary" onclick="loadClientProfile('marcus')">Open Profile →</button>
+                </div>
+
+                <div class="appt-item">
+                  <div class="appt-time">3:00 PM</div>
+                  <div class="appt-info">
+                    <div class="appt-client">
+                      Elena Rostova
+                      <span class="tag-pill teal">First-Time Home Buyer</span>
+                    </div>
+                    <div class="appt-topic">Pre-Qualification Follow-up &amp; Down Payment Planning • Branch</div>
+                  </div>
+                  <button class="btn btn-secondary" onclick="showToast('Demo profile available for Jane Doe & Marcus Vance')">Open Profile →</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <div class="section-title">Priority Follow-ups</div>
+              </div>
+              <div>
+                <label class="task-item">
+                  <input type="checkbox" checked />
+                  <span>Review Jane Doe’s $85K GIC maturity rates prior to 10:30 AM meeting</span>
+                </label>
+                <label class="task-item">
+                  <input type="checkbox" />
+                  <span>Send Marcus Vance 3-yr &amp; 5-yr renewal comparison sheet</span>
+                </label>
+                <label class="task-item">
+                  <input type="checkbox" />
+                  <span>Confirm solicitor instructions in My Home for Chen file</span>
+                </label>
+                <label class="task-item">
+                  <input type="checkbox" />
+                  <span>Log Needs Assessment notes for yesterday’s appointments</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SCREEN 2: CLIENT PROFILE (GENERAL LENS INTEGRATED VIEW)
+             =============================================================== -->
+        <section class="screen-view" id="screen-profile">
+          <button class="back-link" onclick="switchScreen('dashboard')">← Back to Today’s Dashboard</button>
+
+          <!-- Verified Client Header -->
+          <div class="client-banner">
+            <div class="client-identity">
+              <div class="avatar" id="cp-avatar">JD</div>
+              <div>
+                <div class="client-name-row">
+                  <h1 class="client-name" id="cp-name">Jane Doe</h1>
+                  <span class="sor-badge">✓ Verified Client Record</span>
+                  <span class="tag-pill purple" id="cp-segment">Small Business &amp; Premier</span>
+                </div>
+                <div class="client-meta" id="cp-meta">Client since 2018 • Vaughan, ON • Next Meeting: Today at 10:30 AM</div>
+              </div>
+            </div>
+
+            <div class="client-kpis">
+              <div class="kpi-box">
+                <div class="kpi-label">Total Deposits / Inv.</div>
+                <div class="kpi-val" id="cp-assets">$275,700</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Total Credit / Lending</div>
+                <div class="kpi-val" id="cp-liabilities">$410,000</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Cross-Sell Readiness</div>
+                <div class="kpi-val" style="color:var(--lumi-purple);" id="cp-score">High (4 Gaps)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Holistic Product Shelf (Clear Separation: Held vs. AI-Recommended) -->
+          <div class="shelf-section">
+            <div class="section-header">
+              <div class="section-title">
+                Holistic Product Shelf (General Lens)
+              </div>
+              <div class="shelf-legend">
+                <span><span class="legend-dot" style="background:var(--brand-blue);"></span>Verified Active Holdings</span>
+                <span><span class="legend-dot" style="border:1.5px dashed var(--lumi-purple); background:var(--lumi-bg);"></span>Lumi Cross-Sell Opportunity</span>
+              </div>
+            </div>
+
+            <div class="product-shelf-grid" id="cp-shelf-grid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Visual AI Insights & Guided Conversation Starters -->
+          <div class="section-header">
+            <div class="section-title">
+              Client Intelligence &amp; Conversation Guides
+              <span class="lumi-badge">✨ Lumi AI Summary</span>
+            </div>
+            <button class="btn btn-lumi" style="padding:5px 11px; font-size:12px;" onclick="toggleDrawer(true)">
+              Explore in Lumi Side Panel →
+            </button>
+          </div>
+
+          <div class="insights-grid" id="cp-insights-grid">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Bottom Fixed Bar (Augmenting, Not Replacing Needs Assessment) -->
+          <div class="workflow-footer">
+            <div class="footer-note">
+              <strong>Formal Discovery Workflow:</strong> General Lens &amp; Lumi insights carry forward automatically.
+            </div>
+            <div class="footer-actions">
+              <button class="btn btn-secondary" onclick="showToast('Launching My Home with client context pre-filled...')">
+                Launch My Home
+              </button>
+              <button class="btn btn-primary" onclick="showToast('Starting Needs Assessment for ' + currentClient.name + '...')">
+                Start Needs Assessment →
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Docked Edge Tab (When Drawer is Collapsed) -->
+    <button class="docked-edge-tab" onclick="toggleDrawer(true)" title="Open Lumi AI Side Panel">
+      ✨ Ask Lumi
+    </button>
+
+    <!-- =====================================================================
+         RIGHT-SIDE DOCKED LUMI PANEL (3-Tier UI + Context Sync + Handoff)
+         ===================================================================== -->
+    <aside class="lumi-drawer" aria-label="Lumi AI Assistant Panel">
+      <!-- Header -->
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-title">✨ Lumi AI Companion</div>
+          <div class="drawer-sub">Context-synced advisory assistant</div>
+        </div>
+        <div class="drawer-header-actions">
+          <button class="icon-btn" onclick="resetDrawerChat()" title="Clear conversation">Reset</button>
+          <button class="icon-btn" onclick="toggleDrawer(false)" title="Collapse panel">✕</button>
+        </div>
+      </div>
+
+      <!-- Tier 1: Explicit Context Scope Indicator (Chrome Gemini style) -->
+      <div class="context-scope-bar">
+        <div class="live-context-pill">
+          <span class="pulse-dot"></span>
+          <span id="drawer-context-label">Synced: Today’s Roster</span>
+        </div>
+        <button class="scope-add-btn" onclick="toggleExtraScope()" id="scope-toggle-btn">
+          + @Rates &amp; Policy
+        </button>
+      </div>
+
+      <!-- Body: Tier 2 (Visual Task Cards) + Tier 3 (Prompt Chips) + Chat Stream -->
+      <div class="drawer-body" id="drawer-chat-body">
+        <!-- Populated dynamically by updateDrawerContext() -->
+      </div>
+
+      <!-- Tier 4: Compliance Notice + Input Composer -->
+      <div class="drawer-bottom-area">
+        <div class="compliance-note">
+          AI-generated insights are synthesized from BMO client records. Confirm rates, eligibility, and disclosures prior to client commitment.
+        </div>
+        <form class="drawer-footer" onsubmit="handleChatSubmit(event)">
+          <input
+            type="text"
+            class="drawer-input"
+            id="drawer-input"
+            placeholder="Ask Lumi or type @ to reference..."
+          />
+          <button type="submit" class="btn btn-primary" style="padding:8px 13px;">Send</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const clientData = {
+      jane: {
+        avatar: "JD",
+        name: "Jane Doe",
+        segment: "Small Business & Premier",
+        meta: "Client since 2018 • Vaughan, ON • Next Meeting: Today at 10:30 AM",
+        assets: "$275,700",
+        liabilities: "$410,000",
+        score: "High (4 Gaps)",
+        shelf: [
+          { id: "jane-biz", type: "held", status: "Active • Business", name: "Business Chequing", detail: "$142,500 (+28% 6-mo trend)" },
+          { id: "jane-gic", type: "held", status: "Active • Investment", name: "Non-Reg GIC", detail: "$85,000 (Matures Feb 10, 2027)" },
+          { id: "jane-sav", type: "held", status: "Active • Banking", name: "Personal Savings", detail: "$48,200" },
+          { id: "jane-mtg", type: "held", status: "Active • Lending", name: "Residential Mortgage", detail: "$410,000 (4.89% Fixed)" },
+          { id: "jane-card", type: "opportunity", status: "Cross-Sell Gap", name: "Business Cashback Card", detail: "High business spend detected on debit" },
+          { id: "jane-loc", type: "opportunity", status: "Pre-Approved", name: "Personal Line of Credit", detail: "Eligible up to $50,000 @ Prime + 1.5%" },
+          { id: "jane-tfsa", type: "opportunity", status: "Wealth Gap", name: "TFSA Investment Portfolio", detail: "$31,500 estimated unused contribution room" },
+          { id: "jane-ins", type: "opportunity", status: "Protection", name: "Creditor Insurance", detail: "Mortgage balance currently unprotected" }
+        ],
+        insights: [
+          {
+            tag: "Cash Flow Signal",
+            title: "Surplus Operating Liquidity",
+            body: "Business chequing balance rose 28% over the past two quarters, leaving ~$90K above typical monthly operating expenses.",
+            quote: "“Your business reserves look healthy—let’s explore ways to put excess cash to work without locking up liquidity.”"
+          },
+          {
+            tag: "Maturity Alert",
+            title: "$85,000 GIC Maturing in 68 Days",
+            body: "Client has historically rolled over 1-year GICs. Current rate environment favors a split between TFSA growth & short-term ladder.",
+            quote: "“With your $85K GIC coming up in February, we can shelter part of the renewal inside a tax-free portfolio.”"
+          },
+          {
+            tag: "Cross-Sell Play",
+            title: "Business Card & Pre-Approved LoC",
+            body: "Client pays recurring vendor expenses via chequing. Adding a Cashback Business Card separates expenses and earns rewards.",
+            quote: "“Separating vendor spend onto a dedicated business card simplifies bookkeeping and earns 2% back.”"
+          }
+        ],
+        visualCards: [
+          {
+            icon: "💳",
+            title: "Pitch Pre-Approved $50K LoC",
+            sub: "Zero annual fee • Highlight card on shelf",
+            prompt: "Draft a 30-second pitch for Jane's Pre-Approved $50K Personal LoC",
+            highlightId: "jane-loc"
+          },
+          {
+            icon: "📈",
+            title: "Compare $85K GIC vs. TFSA Split",
+            sub: "Optimize Feb 10 maturity & $31.5K TFSA room",
+            prompt: "Compare GIC renewal vs. TFSA balanced portfolio for Jane",
+            highlightId: "jane-tfsa"
+          }
+        ],
+        chips: [
+          "What documents are needed for Business Cashback Card?",
+          "Check Creditor Insurance eligibility for her $410K mortgage",
+          "Summarize Jane's 3-minute pre-meeting agenda"
+        ]
+      },
+      marcus: {
+        avatar: "MV",
+        name: "Marcus Vance",
+        segment: "Personal Banking • Renewal Priority",
+        meta: "Client since 2015 • Richmond Hill, ON • Next Meeting: Today at 1:15 PM",
+        assets: "$94,300",
+        liabilities: "$525,000",
+        score: "Retention + HELOC",
+        shelf: [
+          { id: "marcus-mtg", type: "held", status: "Renewal Due • 60 Days", name: "Residential Mortgage", detail: "$525,000 (Matures Jan 31, 2027)" },
+          { id: "marcus-chq", type: "held", status: "Active • Banking", name: "Performance Chequing", detail: "$18,400" },
+          { id: "marcus-rrsp", type: "held", status: "Active • Investment", name: "RRSP Mutual Funds", detail: "$75,900" },
+          { id: "marcus-card", type: "held", status: "Active • Card", name: "World Elite Mastercard", detail: "$15,000 Limit" },
+          { id: "marcus-heloc", type: "opportunity", status: "Cross-Sell Gap", name: "Home Equity Line (HELOC)", detail: "Est. $210K available home equity" },
+          { id: "marcus-resp", type: "opportunity", status: "Wealth Gap", name: "RESP Family Plan", detail: "2 dependents noted in prior profile" },
+          { id: "marcus-ins", type: "opportunity", status: "Protection", name: "Mortgage Life & Disability", detail: "Review coverage during renewal" },
+          { id: "marcus-his", type: "opportunity", status: "Banking", name: "High-Interest Savings", detail: "Consolidate external emergency fund" }
+        ],
+        insights: [
+          {
+            tag: "Retention Priority",
+            title: "Mortgage Renewal Window Open",
+            body: "Client is within the 120-day early renewal window. Competitor rate shopping risk is elevated for balances over $500K.",
+            quote: "“We can lock in your renewal rate today while keeping flexibility if rates shift before January 31.”"
+          },
+          {
+            tag: "Equity Opportunity",
+            title: "Readvanceable HELOC Fit",
+            body: "Property appreciation provides strong equity cushion. Pairing renewal with a HELOC adds low-cost emergency borrowing power.",
+            quote: "“At renewal, we can set up a Home Equity Line at zero setup fee so you have flexible access when needed.”"
+          },
+          {
+            tag: "Family Milestone",
+            title: "Education Savings Check-In",
+            body: "No RESP on file despite household profile indicating two school-age children.",
+            quote: "“Have you already started taking advantage of the 20% government CESG grant for your kids’ education?”"
+          }
+        ],
+        visualCards: [
+          {
+            icon: "🏠",
+            title: "3-Yr vs. 5-Yr Renewal Comparison",
+            sub: "Early rate-lock options for $525K balance",
+            prompt: "Show current 3-yr vs. 5-yr fixed mortgage renewal rates for Marcus",
+            highlightId: "marcus-mtg"
+          },
+          {
+            icon: "🔓",
+            title: "Bundle Readvanceable HELOC",
+            sub: "Unlock est. $210K equity at $0 setup fee",
+            prompt: "Explain readvanceable HELOC eligibility rules at renewal for Marcus",
+            highlightId: "marcus-heloc"
+          }
+        ],
+        chips: [
+          "Summarize Marcus’s retention rate discretionary limits",
+          "Calculate 20% CESG grant potential for 2 dependents",
+          "Draft renewal follow-up email summary"
+        ]
+      }
+    };
+
+    let currentClient = clientData.jane;
+    let currentScreen = "dashboard";
+    let extraScopeAttached = false;
+
+    function switchScreen(screenName) {
+      currentScreen = screenName;
+      document.querySelectorAll(".screen-view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".screen-tab").forEach(el => el.classList.remove("active"));
+
+      document.getElementById("screen-" + screenName).classList.add("active");
+      document.getElementById("tab-" + screenName).classList.add("active");
+
+      updateDrawerContext();
+    }
+
+    function loadClientProfile(clientKey) {
+      currentClient = clientData[clientKey] || clientData.jane;
+
+      document.getElementById("cp-avatar").textContent = currentClient.avatar;
+      document.getElementById("cp-name").textContent = currentClient.name;
+      document.getElementById("cp-segment").textContent = currentClient.segment;
+      document.getElementById("cp-meta").textContent = currentClient.meta;
+      document.getElementById("cp-assets").textContent = currentClient.assets;
+      document.getElementById("cp-liabilities").textContent = currentClient.liabilities;
+      document.getElementById("cp-score").textContent = currentClient.score;
+
+      // Render Product Shelf
+      const shelfGrid = document.getElementById("cp-shelf-grid");
+      shelfGrid.innerHTML = currentClient.shelf.map(item => `
+        <div class="prod-card ${item.type}" id="card-${item.id}"
+          onclick="openDrawerWithPrompt('Tell me more about ${item.name} for ${currentClient.name}', '${item.id}')">
+          <div class="prod-status">
+            <span>${item.status}</span>
+            <span>${item.type === 'opportunity' ? '+ Pitch' : '✓ Verified'}</span>
+          </div>
+          <div class="prod-name">${item.name}</div>
+          <div class="prod-detail">${item.detail}</div>
+        </div>
+      `).join("");
+
+      // Render Visual AI Insights
+      const insightsGrid = document.getElementById("cp-insights-grid");
+      insightsGrid.innerHTML = currentClient.insights.map(ins => `
+        <div class="insight-card">
+          <div>
+            <span class="insight-tag">✨ ${ins.tag}</span>
+            <h3 class="insight-title">${ins.title}</h3>
+            <p class="insight-body" style="margin-top:6px;">${ins.body}</p>
+          </div>
+          <div>
+            <div class="prompt-quote">${ins.quote}</div>
+            <button class="btn btn-lumi" style="width:100%; margin-top:10px; font-size:12px;"
+              onclick="openDrawerWithPrompt('Expand on talking points for: ${ins.title}')">
+              Ask Lumi for Talking Points
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      switchScreen("profile");
+    }
+
+    function updateDrawerContext() {
+      const contextLabel = document.getElementById("drawer-context-label");
+      const chatBody = document.getElementById("drawer-chat-body");
+
+      if (currentScreen === "dashboard") {
+        contextLabel.textContent = "Synced: Today’s Roster (3 Meetings)";
+        chatBody.innerHTML = `
+          <div class="chat-msg ai">
+            Hi Sarah! I’ve synced with your <strong>December 2 schedule</strong>. <strong>Jane Doe (10:30 AM)</strong> is your highest-priority cross-sell opportunity today.
+          </div>
+
+          <div class="tier-label">Quick Visual Actions</div>
+          <div class="drawer-visual-cards">
+            <div class="drawer-task-card" onclick="loadClientProfile('jane'); toggleDrawer(true);">
+              <div class="task-card-icon">👤</div>
+              <div>
+                <div class="task-card-title">Prep Jane Doe (10:30 AM)</div>
+                <div class="task-card-sub">Open General Lens &amp; review $50K LoC pitch</div>
+              </div>
+            </div>
+            <div class="drawer-task-card" onclick="loadClientProfile('marcus'); toggleDrawer(true);">
+              <div class="task-card-icon">🏠</div>
+              <div>
+                <div class="task-card-title">Prep Marcus Vance (1:15 PM)</div>
+                <div class="task-card-sub">Review $525K mortgage renewal &amp; HELOC fit</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tier-label">Suggested Questions</div>
+          <div class="prompt-chips">
+            <button class="chip-btn" onclick="sendChatMessage('Summarize top cross-sell opportunities across today’s 3 client appointments.')">Summarize top cross-sell opportunities today</button>
+            <button class="chip-btn" onclick="sendChatMessage('Show current Prime rate & GIC promotional rates')">Show current Prime rate &amp; GIC promotional rates</button>
+          </div>
+        `;
+      } else {
+        contextLabel.textContent = "Synced: " + currentClient.name + " (General Lens)";
+        const cardsHtml = currentClient.visualCards.map(vc => `
+          <div class="drawer-task-card" onclick="sendChatMessage('${vc.prompt}', '${vc.highlightId}')">
+            <div class="task-card-icon">${vc.icon}</div>
+            <div>
+              <div class="task-card-title">${vc.title}</div>
+              <div class="task-card-sub">${vc.sub}</div>
+            </div>
+          </div>
+        `).join("");
+
+        const chipsHtml = currentClient.chips.map(q =>
+          `<button class="chip-btn" onclick="sendChatMessage('${q}')">${q}</button>`
+        ).join("");
+
+        chatBody.innerHTML = `
+          <div class="chat-msg ai">
+            Viewing <strong>${currentClient.name}’s General Lens</strong>. Select a recommended action below or ask any policy/product question.
+          </div>
+
+          <div class="tier-label">Recommended Actions</div>
+          <div class="drawer-visual-cards">${cardsHtml}</div>
+
+          <div class="tier-label">Suggested Questions</div>
+          <div class="prompt-chips">${chipsHtml}</div>
+        `;
+      }
+    }
+
+    function toggleExtraScope() {
+      extraScopeAttached = !extraScopeAttached;
+      const btn = document.getElementById("scope-toggle-btn");
+      if (extraScopeAttached) {
+        btn.textContent = "✓ @Rates & Policy";
+        btn.style.background = "#ffffff";
+        btn.style.borderStyle = "solid";
+        showToast("Attached BMO Lending Policy & Live Rate Sheet to Lumi context");
+      } else {
+        btn.textContent = "+ @Rates & Policy";
+        btn.style.background = "transparent";
+        btn.style.borderStyle = "dashed";
+      }
+    }
+
+    function resetDrawerChat() {
+      updateDrawerContext();
+      showToast("Lumi conversation reset to current screen context");
+    }
+
+    function toggleDrawer(forceState) {
+      const ws = document.getElementById("workspace");
+      const topBtn = document.getElementById("top-lumi-btn");
+      const isOpen = ws.classList.contains("drawer-open");
+      const nextState = typeof forceState === "boolean" ? forceState : !isOpen;
+
+      if (nextState) {
+        ws.classList.add("drawer-open");
+        topBtn.classList.add("active-state");
+        document.getElementById("toggle-btn-text").textContent = "Close Lumi";
+      } else {
+        ws.classList.remove("drawer-open");
+        topBtn.classList.remove("active-state");
+        document.getElementById("toggle-btn-text").textContent = "Open Lumi";
+      }
+    }
+
+    function openDrawerWithPrompt(promptText, highlightCardId) {
+      toggleDrawer(true);
+      sendChatMessage(promptText, highlightCardId);
+    }
+
+    function highlightShelfCard(cardId) {
+      if (!cardId) return;
+      document.querySelectorAll(".prod-card").forEach(c => c.classList.remove("spotlight-pulse"));
+      const target = document.getElementById("card-" + cardId);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.classList.add("spotlight-pulse");
+        setTimeout(() => target.classList.remove("spotlight-pulse"), 3200);
+      }
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("drawer-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      sendChatMessage(text);
+    }
+
+    function sendChatMessage(text, highlightCardId) {
+      const chatBody = document.getElementById("drawer-chat-body");
+
+      const userDiv = document.createElement("div");
+      userDiv.className = "chat-msg user";
+      userDiv.textContent = text;
+      chatBody.appendChild(userDiv);
+
+      const aiDiv = document.createElement("div");
+      aiDiv.className = "chat-msg ai";
+      aiDiv.innerHTML = generateMockAiResponse(text, highlightCardId);
+      chatBody.appendChild(aiDiv);
+
+      if (highlightCardId) {
+        highlightShelfCard(highlightCardId);
+      }
+
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function generateMockAiResponse(query, highlightCardId) {
+      const q = query.toLowerCase();
+      if (q.includes("loc") || q.includes("line of credit")) {
+        return `
+          <strong>Pre-Approved LoC Pitch (${currentClient.name}):</strong><br>
+          • <strong>Limit:</strong> Up to $50,000 unsecured at Prime + 1.50%.<br>
+          • <strong>Key Benefit:</strong> $0 annual fee and instant liquidity buffer without touching long-term GICs.<br>
+          <div class="handoff-actions">
+            <button class="handoff-btn" onclick="highlightShelfCard('jane-loc')">Highlight on Shelf</button>
+            <button class="handoff-btn" onclick="showToast('Pre-filling Needs Assessment with $50K LoC...')">Pre-fill Needs Assessment →</button>
+          </div>
+        `;
+      }
+      if (q.includes("gic") || q.includes("tfsa")) {
+        return `
+          <strong>GIC vs. TFSA Split Strategy:</strong><br>
+          • Keep $53.5K in a 1-yr redeemable GIC for near-term business tax buffer.<br>
+          • Allocate <strong>$31.5K into a TFSA Balanced Portfolio</strong> to shelter investment growth tax-free.<br>
+          <div class="handoff-actions">
+            <button class="handoff-btn" onclick="highlightShelfCard('jane-tfsa')">Highlight TFSA Gap</button>
+            <button class="handoff-btn" onclick="showToast('Sending allocation scenario to Needs Assessment...')">Add to Discovery →</button>
+          </div>
+        `;
+      }
+      if (q.includes("renewal") || q.includes("mortgage") || q.includes("heloc")) {
+        return `
+          <strong>Renewal &amp; HELOC Guidance:</strong><br>
+          • Early renewal is eligible up to 120 days prior with zero prepayment penalty.<br>
+          • Pairing renewal with a <strong>Readvanceable HELOC</strong> unlocks est. $210K home equity at $0 setup fee.<br>
+          <div class="handoff-actions">
+            <button class="handoff-btn" onclick="highlightShelfCard('marcus-heloc')">Highlight HELOC</button>
+            <button class="handoff-btn" onclick="showToast('Launching My Home Renewal & HELOC Calculator...')">Open in My Home →</button>
+          </div>
+        `;
+      }
+      return `
+        Based on <strong>${currentScreen === 'profile' ? currentClient.name + '’s General Lens' : 'Today’s Roster'}</strong>, I’ve surfaced the highest-fit opportunities on your main workspace.
+        <div class="handoff-actions">
+          <button class="handoff-btn" onclick="showToast('Syncing insights to Needs Assessment...')">Sync to Needs Assessment →</button>
+        </div>
+      `;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    // Initialize default profile data & drawer state
+    loadClientProfile("jane");
+    switchScreen("dashboard");
+  </script>
+</body>
+</html>
